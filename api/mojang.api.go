@@ -14,7 +14,7 @@ var client = &http.Client{Timeout: 5 * time.Second}
 
 var ErrPlayerNotFound = errors.New("Unknown player")
 
-func GetPlayerUUID(PlayerName string) (models.PlayerUUId, []byte, string, error) {
+func GetPlayerUUID(PlayerName string) (models.PlayerUUId, models.PlayerInfo, string, error) {
 
 	fmt.Printf("Enter GetPlayerUUID\n")
 
@@ -25,7 +25,7 @@ func GetPlayerUUID(PlayerName string) (models.PlayerUUId, []byte, string, error)
 	request, err := http.NewRequest(http.MethodGet, endpoint, nil)
 	if err != nil {
 		// fmt.Printf("erreur, %v", err)
-		return models.PlayerUUId{}, []byte{}, "-1", ErrPlayerNotFound
+		return models.PlayerUUId{}, models.PlayerInfo{}, "-1", ErrPlayerNotFound
 	}
 
 	fmt.Printf("\n%v\n\n", request)
@@ -34,19 +34,19 @@ func GetPlayerUUID(PlayerName string) (models.PlayerUUId, []byte, string, error)
 
 	if err != nil {
 		// fmt.Printf("erreur, %v", err)
-		return models.PlayerUUId{}, []byte{}, "-1", ErrPlayerNotFound
+		return models.PlayerUUId{}, models.PlayerInfo{}, "-1", ErrPlayerNotFound
 	}
 	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
-		return models.PlayerUUId{}, []byte{}, "-1", ErrPlayerNotFound
+		return models.PlayerUUId{}, models.PlayerInfo{}, "-1", ErrPlayerNotFound
 
 	}
 
 	var PlayerUUID models.PlayerUUId
 	err = json.NewDecoder(response.Body).Decode(&PlayerUUID)
 	if err != nil {
-		return models.PlayerUUId{}, []byte{}, "-1", err
+		return models.PlayerUUId{}, models.PlayerInfo{}, "-1", err
 	}
 
 	PlayerSkin, name, err := GetPlayerSkin(PlayerUUID)
@@ -56,7 +56,7 @@ func GetPlayerUUID(PlayerName string) (models.PlayerUUId, []byte, string, error)
 
 }
 
-func GetPlayerSkin(PlayerUUID models.PlayerUUId) ([]byte, string, error) {
+func GetPlayerSkin(PlayerUUID models.PlayerUUId) (models.PlayerInfo, string, error) {
 
 	fmt.Printf("Enter GetPlayerSkin\n")
 
@@ -67,7 +67,7 @@ func GetPlayerSkin(PlayerUUID models.PlayerUUId) ([]byte, string, error) {
 	request, err := http.NewRequest(http.MethodGet, endpoint, nil)
 	if err != nil {
 		fmt.Printf("erreur, %v\n", err)
-		return []byte{}, "-1", err
+		return models.PlayerInfo{}, "-1", err
 	}
 
 	fmt.Printf("\n%v\n\n", request)
@@ -76,44 +76,47 @@ func GetPlayerSkin(PlayerUUID models.PlayerUUId) ([]byte, string, error) {
 
 	if err != nil {
 		fmt.Printf("erreur, %v\n", err)
-		return []byte{}, "-1", err
+		return models.PlayerInfo{}, "-1", err
 	}
 	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
-		return []byte{}, "-1", ErrPlayerNotFound
+		return models.PlayerInfo{}, "-1", ErrPlayerNotFound
 
 	}
 
 	var PlayerModel models.PlayerProperties
 	err = json.NewDecoder(response.Body).Decode(&PlayerModel)
 	if err != nil {
-		return []byte{}, "-1", err
+		return models.PlayerInfo{}, "-1", err
 	}
 
-	// fmt.Printf("%v\n", PlayerModel)
-
 	if len(PlayerModel.Properties) == 0 {
-		return []byte{}, "-1", errors.New("Mojang response has no player properties")
+		return models.PlayerInfo{}, "-1", errors.New("Mojang response has no player properties")
 	}
 
 	decoded, err := base64.StdEncoding.DecodeString(PlayerModel.Properties[0].Value)
 	if err != nil {
-		return []byte{}, "-1", err
+		return models.PlayerInfo{}, "-1", err
 	}
 
 	var PlayerSkin models.PlayerInfo
 	PlayerSkin, err = IsolatePlayerInfo(decoded)
-	fmt.Printf("PlayerSkin = ", PlayerSkin)
-	return []byte(PlayerModel.Properties[0].Value), PlayerModel.ProfileName, nil
+
+	fmt.Printf("PlayerSkin = %s\nPlayerSize = %s\n", PlayerSkin.Textures.Skin.URL, PlayerSkin.Textures.Skin.Metadata.Model)
+
+	return PlayerSkin, PlayerModel.ProfileName, nil
 
 }
 
+// return the player's Skin and Model (slim or normal arms)
 func IsolatePlayerInfo(decoded []byte) (models.PlayerInfo, error) {
 
-	fmt.Printf("entrée IsolatePlayerInfo with Decoder = %s\n", decoded)
 	var PlayerData models.PlayerInfo
 	err := json.Unmarshal(decoded, &PlayerData)
-	fmt.Printf("\nIsolate: %s %s\n", PlayerData, err)
-	return models.PlayerInfo{}, err
+	if err != nil {
+		return models.PlayerInfo{}, err
+	}
+
+	return PlayerData, err
 }
