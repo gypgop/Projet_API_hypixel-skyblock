@@ -1,1 +1,0 @@
-// https://crafatar.com/renders/body/uuid 

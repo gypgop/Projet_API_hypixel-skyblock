@@ -19,6 +19,10 @@ https://api.mojang.com/users/profiles/minecraft/PSEUDO
 https://sessionserver.mojang.com/session/minecraft/profile/<UUID>
 
 ---
+# For Skin
+https://mineskin.eu/spin/body/45108640d22840c49a55806cfa206467/128.gif
+https://mineskin.eu/helm/45108640d22840c49a55806cfa206467/64.png?bg=1e1e1e&padding=6&radius=15[/img]
+---
 # Hyixel APIs links :
 # Election's API
 https://api.hypixel.net/v2/resources/skyblock/election

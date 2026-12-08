@@ -9,6 +9,7 @@ import (
 
 func main() {
 	fmt.Printf("DEBUG: execution du main\n")
+	fmt.Printf("http://localhost:8080\n")
 
 	http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
 

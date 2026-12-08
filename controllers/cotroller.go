@@ -24,10 +24,12 @@ func SkyTrackPageHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Veuillez indiquer un PlayerName", http.StatusBadRequest)
 		return
 	}
+
 	PlayerUUID, PlayerSkin, playerName, err := api.GetPlayerUUID(playerName) // should be calling HypixelSkyblock APIs and hypixel API should call GetPlayerUUID
 
-	fmt.Printf("DEBUG: Succès ! PlayerName = %s\n", playerName)
-	fmt.Printf("\n----------------------\nUUID: %s\nSkin: %s\nerr: %v\n\n", PlayerUUID, PlayerSkin, err)
-	fmt.Fprintf(w, "Joueur trouvé : %s", playerName)
+	fmt.Printf("\n----------------------\nUUID: %s\nSkin: %s\nerr: %v\n\n", PlayerUUID.UUID, PlayerSkin, err)
+	fmt.Fprintf(w, "Joueur trouvé : %s", PlayerUUID.UUID)
+
+	err = api.GetHypixelProfiles(PlayerUUID.UUID)
 
 }
