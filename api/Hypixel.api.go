@@ -45,7 +45,6 @@ func GetHypixelProfiles(PlayerUUID string) error {
 
 	if response.StatusCode != http.StatusOK {
 		return err
-
 	}
 
 	var PlayerProfiles models.PlayerProfiles
@@ -56,7 +55,12 @@ func GetHypixelProfiles(PlayerUUID string) error {
 		return err
 	}
 
-	fmt.Printf("|%v|\n", PlayerProfiles)
+	member, ok := PlayerProfiles.Profile[0].MembersID[PlayerUUID]
+	if !ok {
+		fmt.Printf("/!\\erreur, %v/!\\", err)
+		return err
+	}
+	fmt.Printf("|%v|\n", member.MembersData.RunsInfo.Runs[0])
 
 	return err
 }
