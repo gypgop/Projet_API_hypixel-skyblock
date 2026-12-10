@@ -11,7 +11,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func GetHypixelProfiles(PlayerUUID string) error {
+func GetHypixelProfiles(PlayerUUID string) (models.MembersData, error) {
 	fmt.Printf("Enter GetHypixelProfiles\n")
 
 	if err := godotenv.Load(); err != nil {
@@ -31,7 +31,7 @@ func GetHypixelProfiles(PlayerUUID string) error {
 	request, err := http.NewRequest(http.MethodGet, endpoint, nil)
 	if err != nil {
 		fmt.Printf("erreur, %v", err)
-		return ErrPlayerNotFound
+		return models.MembersData{}, ErrPlayerNotFound
 	}
 
 	fmt.Printf("\nrequest Hypixel %v\n\n", request)
@@ -39,12 +39,12 @@ func GetHypixelProfiles(PlayerUUID string) error {
 	response, err := client.Do(request)
 	if err != nil {
 		fmt.Printf("/!\\erreur, %v /!\\", err)
-		return ErrPlayerNotFound
+		return models.MembersData{}, ErrPlayerNotFound
 	}
 	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
-		return err
+		return models.MembersData{}, err
 	}
 
 	var PlayerProfiles models.PlayerProfiles
@@ -52,15 +52,16 @@ func GetHypixelProfiles(PlayerUUID string) error {
 	err = json.NewDecoder(response.Body).Decode(&PlayerProfiles)
 	if err != nil {
 		fmt.Printf("/!\\ erreur, %v /!\\", err)
-		return err
+		return models.MembersData{}, err
 	}
 
 	member, ok := PlayerProfiles.Profile[0].MembersID[PlayerUUID]
 	if !ok {
 		fmt.Printf("/!\\erreur, %v/!\\", err)
-		return err
+		return models.MembersData{}, err
 	}
-	fmt.Printf("|%v|\n", member.MembersData.RunsInfo.Runs[0])
+	// fmt.Printf("|%v|\n", member.MembersData.RunsInfo.Runs[1])
+	// fmt.Printf("|%v|\n", member.MembersData.RunsInfo.Rewards)
 
-	return err
+	return member, err
 }
